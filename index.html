@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ХолодильникШеф</title>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <style>
+    body { font-family: -apple-system, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
+    .container { max-width: 400px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; }
+    button { background: #007AFF; color: white; border: none; padding: 14px; font-size: 18px; border-radius: 12px; margin: 10px 0; width: 100%; }
+    .recipe { background: #f8f9fa; padding: 15px; margin: 15px 0; border-radius: 10px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ХолодильникШеф</h1>
+    <input type="file" id="photo" accept="image/*" capture="environment" style="display:none"/>
+    <button onclick="document.getElementById('photo').click()">Сфоткать / Выбрать</button>
+
+    <div id="preview"></div>
+    <div id="result"></div>
+    <div id="loading" style="display:none">Готовим рецепт...</div>
+  </div>
+
+  <script>
+    document.getElementById('photo').onchange = function() {
+      const file = this.files[0];
+      const preview = document.getElementById('preview');
+      preview.innerHTML = `<img src="${URL.createObjectURL(file)}" style="max-width:100%; border-radius:10px; margin:10px 0;">`;
+
+      const form = new FormData();
+      form.append('image', file);
+
+      document.getElementById('loading').style.display = 'block';
+      fetch('/analyze', { method: 'POST', body: form })
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById('loading').style.display = 'none';
+          let html = `<h3>Продукты:</h3><ul>`;
+          data.products.forEach(p => html += `<li>${p}</li>`);
+          html += `</ul><h3>Рецепты:</h3>`;
+          data.recipes.forEach(r => {
+            html += `<div class="recipe"><h4>${r.title}</h4><ol>`;
+            r.steps.forEach(s => html += `<li>${s}</li>`);
+            html += `</ol></div>`;
+          });
+          document.getElementById('result').innerHTML = html;
+        });
+    };
+  </script>
+</body>
+</html></title>
+</head>
+<body>
+
+</body>
+</html>
